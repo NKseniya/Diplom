@@ -49,19 +49,78 @@ def test_create_project_negative(driver):
 @allure.feature("Задачи")
 @allure.story("Добавление задачи")
 @allure.title("Успешное добавление задачи в проект")
-def test_add_task_to_project_positive(
-        driver
-) -> None:
+def test_add_task_to_project_positive(driver) -> None:
+    """Задача, созданная в первой колонке, видна на доске этого проекта.
+    """
     project_title = "UI Autotest Project For Task"
     task_title = "UI Autotest Task"
+    login_page = LoginPage(driver)
+    projects = ProjectPage(driver)
+    board = BoardPage(driver)
+
+    with allure.step("Войти в систему"):
+        login_page.open()
+        login_page.login(login, password)
 
     with allure.step(f"Создать проект '{project_title}'"):
-        project_page.create_project(project_title)
+        projects.create_project(project_title)
 
-    with allure.step(f"Добавить задачу '{task_title}'"):
-        project_page.add_task(task_title)
+    with allure.step(f"Добавить задачу '{task_title}' в первую колонку"):
+        board.create_task(column_index=0, title=task_title)
 
-    with allure.step("Проверить, что задача появилась на доске"):
-        tasks = project_page.get_task_titles()
-        assert task_title in tasks
+    with allure.step("Проверить, что задача появилась в первой колонке"):
+        assert board.task_exists_in_column(0, task_title), (
+            f"Задача '{task_title}' не отображается в первой колонке доски"
+        )
+        
+@pytest.mark.ui
+@allure.story("Проекты")
+@allure.title("Кнопка добавления проекта активна, если название заполнено")
+def test_create_project_when_title_filled_then_submit_button_is_active(driver) -> None:
+    """Непустое название включает кнопку создания проекта.
 
+    Используются те же методы, что и в проверке названия из пробелов:
+    форма открывается без отправки, затем читается состояние кнопки.
+    """
+    projects = ProjectPage(driver)
+    login_page = LoginPage(driver)
+    title = "AutotestUI_кнопка_активна"
+
+    with allure.step("Войти в систему"):
+        login_page.open()
+        login_page.login(login, password)
+
+    with allure.step("Открыть форму и ввести название, не отправляя её"):
+        projects.create_project_nosubmit(title)
+
+    with allure.step("Проверить, что кнопка добавления проекта активна"):
+        assert projects.is_button_active(), (
+            "Кнопка 'Добавить проект' неактивна при заполненном названии"
+        )
+
+@pytest.mark.ui
+@allure.story("Проекты")
+@allure.title("Название проекта остаётся в шапке после добавления задачи")
+def test_project_name_when_task_added_then_header_shows_same_project(driver) -> None:
+    """После создания задачи шапка по-прежнему показывает этот проект."""
+    project_title = "UI Autotest Project Header"
+    task_title = "UI Autotest Task Header"
+    login_page = LoginPage(driver)
+    projects = ProjectPage(driver)
+    board = BoardPage(driver)
+
+    with allure.step("Войти в систему"):
+        login_page.open()
+        login_page.login(login, password)
+
+    with allure.step(f"Создать проект '{project_title}'"):
+        projects.create_project(project_title)
+
+    with allure.step(f"Добавить задачу '{task_title}' в первую колонку"):
+        board.create_task(column_index=0, title=task_title)
+
+    with allure.step("Проверить, что в шапке осталось название этого проекта"):
+        current_name = projects.get_current_project_name()
+        assert project_title in current_name, (
+            f"В шапке '{current_name}', ожидали проект '{project_title}'"
+        )
