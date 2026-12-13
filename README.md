@@ -49,4 +49,4 @@ BASE_URL=https://ru.yougile.com/team
 - **Allure Report**
 
 - Ссылка на финальный проект по ручному тестированию:
-https://yksn-study-skypro.yonote.ru/share/a19bf00e-0a80-4ab0-a2d3-06e314ee0ba8
+https://yksn-study-skypro.yonote.ru/doc/otchet-o-testirovanii-funkcionalnosti-veb-prilozhenie-yougile-WN4puNHvRF
