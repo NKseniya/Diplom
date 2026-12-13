@@ -1,19 +1,22 @@
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
 
 
 class BoardPage:
     # Контейнер всех колонок (список колонок)
     COLUMNS = (By.CSS_SELECTOR, ".task-list > div.task-group-container")
 
-    # Кнопка "+ Добавить задачу" внутри конкретной колонки
-    ADD_TASK_BTN = (By.XPATH,
-                    ".//span[contains(text(), 'Добавить задачу')] | .//div[contains(text(), 'Добавить задачу')]")
 
-    # Поле ввода, которое появляется ПОСЛЕ клика по кнопке
-    TASK_INPUT = (By.CSS_SELECTOR,
-                  "input[placeholder*='задачу'], input[placeholder*='карточку'], [contenteditable='true']")
+    ADD_TASK_BUTTON = (
+        By.XPATH,
+        "//div[@data-testid='link-button-new']"
+        "[.//span[contains(text(),'Добавить задачу')]]",
+    )
+    TASK_TITLE_INPUT = (
+        By.CSS_SELECTOR, "[data-testid='board-task-input-name']"
+    )
 
     def __init__(self, driver):
         self.driver = driver
@@ -26,39 +29,42 @@ class BoardPage:
             message="Не найдены колонки доски (.task-list > div.task-group-container)"
         )
 
-    def create_task(self, column_index: int, title: str):
+    def _click(self, locator):
         """
-        1. Находит колонку.
-        2. Кликает по кнопке '+ Добавить задачу'.
-        3. Ждёт появления инпута.
-        4. Вводит название и нажимает Enter.
+        Дожидается кликабельности элемента и кликает по нему через
+        JavaScript. Обычный клик Selenium иногда перехватывается
+        оверлеем модалки, который на долю секунды оказывается поверх
+        элемента во время анимации появления — JS-клик эту гонку
+        анимаций обходит.
+
+        :param locator: локатор элемента (By, значение)
+        :return: найденный элемент
         """
-        columns = self._get_columns()
+        element = self.wait.until(EC.element_to_be_clickable(locator))
+        self.driver.execute_script("arguments[0].click();", element)
+        return element
 
-        if column_index >= len(columns):
-            raise IndexError(
-                f"Колонка {column_index} не найдена. Доступно колонок: {len(columns)}"
-            )
+    def click_add_task(self) -> None:
+        """Нажимает кнопку добавления задачи в первой колонке."""
+        self._click(self.ADD_TASK_BUTTON)
 
-        column = columns[column_index]
+    def add_task(self, title: str) -> None:
+        """
+        Открывает форму добавления задачи, вводит название
+        и подтверждает создание нажатием Enter.
 
-        # 1. Ищем и кликаем кнопку "+ Добавить задачу" внутри этой колонки
-        btn = self.wait.until(
-            lambda d: column.find_elements(*self.ADD_TASK_BTN),
-            message=f"Кнопка 'Добавить задачу' не найдена в колонке {column_index}"
+        :param title: название новой задачи
+        """
+        self.click_add_task()
+        task_input = self.wait.until(
+            EC.visibility_of_element_located(self.TASK_TITLE_INPUT)
         )
-        btn.click()
-
-        # 2. Ждём появления поля ввода (оно рендерится динамически после клика)
-        input_field = self.wait.until(
-            lambda d: column.find_elements(*self.TASK_INPUT),
-            message="Поле ввода задачи не появилось после клика на кнопку"
+        task_input.send_keys(title)
+        task_input.send_keys(Keys.ENTER)
+        task_input.send_keys(Keys.ESCAPE)
+        self.wait.until(
+            EC.invisibility_of_element_located(self.TASK_TITLE_INPUT)
         )
-
-        # 3. Вводим текст
-        input_field.clear()
-        input_field.send_keys(title)
-        input_field.send_keys("\n")  # Эмулируем нажатие Enter для сохранения
 
     def task_exists_in_column(self, column_index: int, title: str) -> bool:
         """Проверяет, есть ли задача с таким названием в колонке."""
