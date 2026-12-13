@@ -66,7 +66,7 @@ def test_add_task_to_project_positive(driver) -> None:
         projects.create_project(project_title)
 
     with allure.step(f"Добавить задачу '{task_title}' в первую колонку"):
-        board.create_task(column_index=0, title=task_title)
+        board.add_task(title=task_title)
 
     with allure.step("Проверить, что задача появилась в первой колонке"):
         assert board.task_exists_in_column(0, task_title), (
@@ -117,7 +117,7 @@ def test_project_name_when_task_added_then_header_shows_same_project(driver) -> 
         projects.create_project(project_title)
 
     with allure.step(f"Добавить задачу '{task_title}' в первую колонку"):
-        board.create_task(column_index=0, title=task_title)
+        board.add_task(title=task_title)
 
     with allure.step("Проверить, что в шапке осталось название этого проекта"):
         current_name = projects.get_current_project_name()
