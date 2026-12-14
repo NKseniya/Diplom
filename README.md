@@ -37,10 +37,11 @@
 ## Настройка переменных окружения (.env)
 
 ```env
-LOGIN=ваш_логин
-PASSWORD=ваш_пароль
-TOKEN=ваш_токен_доступа (если используется)
+LOGIN=YOUGILE_EMAIL
+PASSWORD=YOUGILE_PASSWORD
+TOKEN=TOKEN (если используется)
 BASE_URL=https://ru.yougile.com/team
+API_URL=https://ru.yougile.com/api-v2
 
 ## Технологический стек
 - **Python** (pytest)
@@ -49,4 +50,5 @@ BASE_URL=https://ru.yougile.com/team
 - **Allure Report**
 
 - Ссылка на финальный проект по ручному тестированию:
+https://yksn-study-skypro.yonote.ru/doc/test-plan-dlya-testirovaniya-funkcionalnosti-veb-prilozhenie-yougile-HrWtgTozpk
 https://yksn-study-skypro.yonote.ru/doc/otchet-o-testirovanii-funkcionalnosti-veb-prilozhenie-yougile-WN4puNHvRF
